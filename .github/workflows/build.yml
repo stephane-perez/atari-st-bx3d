@@ -1,0 +1,83 @@
+# Builds the three programs and publishes them with the sources:
+#  - every push: an artifact "bx3d-atari-st" (binaries zip + sources zip), kept 90 days;
+#  - a tag v*: a GitHub release with the same two files.
+# The programs are not run here: the tests need TOS ROMs, which are copyrighted and
+# must never be in this repository (see README.md, "Test in Hatari").
+name: build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VASM_URL: http://sun.hasenbraten.de/vasm/release/vasm.tar.gz
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential \
+            python3-numpy python3-pil python3-lz4 upx-ucl zip
+
+      - name: vasm (cache)
+        id: vasm
+        uses: actions/cache@v4
+        with:
+          path: ~/vasm/vasmm68k_mot
+          key: vasm-m68k-mot-${{ runner.os }}-v1
+
+      - name: vasm (build)
+        if: steps.vasm.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/vasm/src
+          curl -fsSL --retry 3 "$VASM_URL" | tar xz -C ~/vasm/src --strip-components=1
+          make -C ~/vasm/src CPU=m68k SYNTAX=mot -j4
+          cp ~/vasm/src/vasmm68k_mot ~/vasm/
+
+      - name: Build
+        run: |
+          ~/vasm/vasmm68k_mot -v | head -n 1 || true
+          make dist VASM=$HOME/vasm/vasmm68k_mot
+
+      - name: Pack
+        run: |
+          name=bx3d-atari-st-${GITHUB_REF_NAME//\//-}
+          mkdir out
+          mv build/dist "build/$name"
+          (cd build && zip -r "../out/$name-bin.zip" "$name")
+          git archive --format=zip --prefix="$name-src/" -o "out/$name-src.zip" HEAD
+          (cd out && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bx3d-atari-st
+          path: out/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bx3d-atari-st
+          path: out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" --generate-notes
