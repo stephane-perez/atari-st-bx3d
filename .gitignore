@@ -1,0 +1,14 @@
+# Copyrighted files: never version them
+tos/
+*.img
+*.IMG
+*.rom
+# Build output
+build/
+__pycache__/
+*.pyc
+*.lst
+*.PRG
+*.prg
+*.ST
+*.st
