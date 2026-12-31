@@ -22,7 +22,13 @@ Mega STE; the 1 MB version has run in Hatari only.
 
 Needs: `make`, a C compiler with OpenMP, Python 3 with numpy, Pillow and lz4, and the
 [vasm](http://sun.hasenbraten.de/vasm/) assembler built as `vasmm68k_mot` (Motorola syntax,
-m68k). `upx` for the floppy image.
+m68k). `upx` for the floppy image. The unmodified source archive of vasm 2.0f is in
+`third_party/vasm/` (its own non-commercial licence, see the README there):
+
+```sh
+mkdir -p /tmp/vasm && tar xzf third_party/vasm/vasm.tar.gz -C /tmp/vasm --strip-components=1
+make -C /tmp/vasm CPU=m68k SYNTAX=mot      # gives /tmp/vasm/vasmm68k_mot
+```
 
 ```sh
 make                       # the three programs (about 4 minutes)
@@ -77,4 +83,4 @@ python3 examples/bx3d-world/test_world1mb.py build/bx3d-world-1mb --machine ste 
 - Nothing copyrighted in the repository: no TOS ROM, no game, no excerpt of one.
 - Delivered executables are numbered and show their number on screen.
 
-MIT licence (see `LICENSE`).
+MIT licence (see `LICENSE`), except `third_party/vasm/` (vasm, its own licence).

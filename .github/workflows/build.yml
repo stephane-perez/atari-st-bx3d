@@ -14,9 +14,6 @@ on:
 permissions:
   contents: read
 
-env:
-  VASM_URL: http://sun.hasenbraten.de/vasm/release/vasm.tar.gz
-
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -29,20 +26,13 @@ jobs:
           sudo apt-get install -y --no-install-recommends build-essential \
             python3-numpy python3-pil python3-lz4 upx-ucl zip
 
-      - name: vasm (cache)
-        id: vasm
-        uses: actions/cache@v4
-        with:
-          path: ~/vasm/vasmm68k_mot
-          key: vasm-m68k-mot-${{ runner.os }}-v1
-
-      - name: vasm (build)
-        if: steps.vasm.outputs.cache-hit != 'true'
+      # vasm 2.0f, the author's unmodified archive kept in third_party/vasm (its own licence)
+      - name: vasm
         run: |
-          mkdir -p ~/vasm/src
-          curl -fsSL --retry 3 "$VASM_URL" | tar xz -C ~/vasm/src --strip-components=1
-          make -C ~/vasm/src CPU=m68k SYNTAX=mot -j4
-          cp ~/vasm/src/vasmm68k_mot ~/vasm/
+          (cd third_party/vasm && sha256sum -c SHA256SUMS)
+          mkdir -p ~/vasm
+          tar xzf third_party/vasm/vasm.tar.gz -C ~/vasm --strip-components=1
+          make -C ~/vasm CPU=m68k SYNTAX=mot -j4
 
       - name: Build
         run: |
