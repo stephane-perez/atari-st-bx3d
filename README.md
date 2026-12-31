@@ -36,7 +36,7 @@ make VASM=/path/to/vasmm68k_mot
 make ste                   # build/bx3d-world-ste/BXWORLD.PRG only
 make 1mb                   # build/bx3d-world-1mb/BXWORLD.PRG only
 make floppy                # a 720 KB floppy image of each world, the program packed by UPX
-make dist                  # build/dist/: programs, floppy images, README.TXT
+make dist                  # build/dist/BX3D/: programs, floppy images, README.TXT (8+3 names, ready to copy to an Atari)
 make -C examples/bx3d-world ste TILES_STE=16384   # larger tile library: a little sharper, 262 KB more RAM
 ```
 
@@ -46,7 +46,8 @@ packer and the same demo route; only the engine and the data layout differ.
 ## Downloads
 
 Every push is built by GitHub Actions (`.github/workflows/build.yml`): the run's artifact
-`bx3d-atari-st` holds a zip of the binaries and a zip of the sources. A tag `v*` also creates
+`bx3d-atari-st` holds a zip of the binaries (a folder `BX3D` whose names all keep to the 8+3 characters of
+TOS) and a zip of the sources. A tag `v*` also creates
 a release with the same files. These builds are **not run**: the tests need TOS ROMs.
 
 ## Test in Hatari

@@ -51,8 +51,8 @@ jobs:
         run: |
           name=bx3d-atari-st-${GITHUB_REF_NAME//\//-}
           mkdir out
-          mv build/dist "build/$name"
-          (cd build && zip -r "../out/$name-bin.zip" "$name")
+          # inside the zip: a folder BX3D with 8+3 upper-case names only (TOS)
+          (cd build/dist && zip -r "../../out/$name-bin.zip" BX3D)
           git archive --format=zip --prefix="$name-src/" -o "out/$name-src.zip" HEAD
           (cd out && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
