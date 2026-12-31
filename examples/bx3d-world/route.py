@@ -3,7 +3,7 @@
 
     route.py WORLD.BIN -o demo.i
 
-It applies the game rules of world.s (same integer arithmetic) to the height map of
+It applies the game rules of world.s and world1mb.s (same integer arithmetic) to the height map of
 WORLD.BIN, walks from point to point like a player (jumps when a step blocks the way) and
 records the keys. It fails if a coin is missed. It is a planning aid, not a proof: the
 route is then played by the real program (the demo), which must end with every coin and,
@@ -18,6 +18,7 @@ ROUTE = [("go", 0.0, 4.6), ("turn", 1), ("go", 3.6, 6.4), ("go", 4.9, 1.0), ("ho
          ("turn", 1), ("go", -4.5, -0.3), ("go", -6.5, 0.5), ("turn", 5)]
 
 W = open(sys.argv[1], 'rb').read()
+CAMWAIT = 4 if W[:4] == b'BXW2' else 3      # steps between two camera angles - 1: world1mb.s, world.s
 offs = struct.unpack_from('>13L', W, 56)
 sincos = np.frombuffer(W, '>i2', 64, offs[0]).reshape(32, 2).astype(int)
 hm = np.frombuffer(W, np.uint8, 65536, offs[4])
@@ -45,7 +46,7 @@ class G:
     def step(s, stick, jump, cam=0):
         s.keys.append((STICK[stick] if stick is not None else '') + ('j' if jump else '') + {0: '', -1: '1', 1: '2'}[cam] or '-'); s.t += 1
         if s.cool: s.cool -= 1
-        elif cam: s.view = (s.view + cam) & 31; s.cool = 3
+        elif cam: s.view = (s.view + cam) & 31; s.cool = CAMWAIT
         blocked = None
         if stick is not None:
             h = (s.view + 16 - stick) & 31
