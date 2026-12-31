@@ -17,14 +17,21 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # numpy from pip, not from apt: its wheels come with a fast BLAS, and the tile
+      # reduction of pack_world.py took 12 minutes instead of 1 with the apt package
       - name: Packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential \
-            python3-numpy python3-pil python3-lz4 upx-ucl zip
+          sudo apt-get install -y --no-install-recommends build-essential upx-ucl zip
+          python3 -m pip install numpy pillow lz4
 
       # vasm 2.0f, the author's unmodified archive kept in third_party/vasm (its own licence)
       - name: vasm
